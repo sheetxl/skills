@@ -1,6 +1,6 @@
 ---
 name: build-spreadsheet-app
-version: 1.0.7
+version: 1.0.8
 description: "Build an app, web page, program or service that has a spreadsheet in it or works with spreadsheets, on SheetXL: a full Excel-like spreadsheet app, a spreadsheet grid embedded in an existing React app or site, a spreadsheet on a plain HTML page from a CDN script tag, or a headless Node program, API or scheduled job that reads, calculates or writes .xlsx files. What to ask the user first, which create-sheetxl template fits, and what done looks like. Use when the request is to build or embed something, not to work on one workbook. Triggers on: build me an app, spreadsheet app, Excel-like app, embed a spreadsheet, spreadsheet component, React spreadsheet, data grid with formulas, add a spreadsheet to my site, web page, HTML, CDN, script tag, Vue, Svelte, Node service, API that calculates a workbook, automate spreadsheets, scaffold, template, create-sheetxl, @sheetxl/sdk, @sheetxl/studio-mui."
 ---
 
