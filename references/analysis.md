@@ -101,16 +101,16 @@ window with `offset: 25` (the focus table below maps the task's words to a
 `focus`); the ranked sheet lists come after.
 
 ```typescript
-wb.getWorksheet('Plan').getAnomalies()
+wb.getWorksheet('LBO').getAnomalies()
 ```
 
 ```text
-## Anomalies (31 cells · 14 regions)
-  D14      1×1  lookup key is not the label · MATCH key "Opex" in row "Operating Expenses" ($B$14) · here =@INDEX(Drivers!D:D,MATCH("Opex",…,0))
-  G22:K22  1×5  typed value in a run of formulas · the cells above and below are formulas · here 0.0
-  M40      1×1  refers to an empty cell · reads L40 · here =L40
-  F7       1×1  font format break · {"weight":700} here, {…} above and below · also changes: fill · here 'Gross Margin
-  D31      1×1  link label mismatch · row "Interest Rate" ($B$31) links to "Revolver Balance" (Financing!$B$12) · here =Financing!F12
+## Anomalies (56 cells · 24 regions)
+  C10      1×1  lookup key is not the label · MATCH key "EBITDA" in row "Entry EBITDA" ($B$10) · here =@INDEX('Ex 10 - …'!C:C,MATCH("EBITDA",…,0))
+  Q15:V15  1×6  typed value in a run of formulas · the cells above and below are formulas · here $0.0
+  J62      1×1  refers to an empty cell · reads I62 · here =I62
+  P13      1×1  font format break · {"weight":700} here, {…} above and below · also changes: fill, alignment · here 'Exit TEV
+  C28      1×1  link label mismatch · row "LIBOR" ($B$28) links to "Senior Secured Term Loan B" ('Ex 12 - Debt Schedule'!$B$10) · here ='Ex 12 - Debt Schedule'!F10
   …
 ```
 
@@ -125,11 +125,11 @@ the line to read. **The list is ranked**: read it top down, and stop where the l
 into the author's style rather than breaks in it. A line is evidence, never a
 verdict; the next call is yours, and it is usually the cell report at that address.
 
-Reading the lines above: `G22:K22` is a typed row inside a formula block — the
-classic overwritten total. `D31` is a row labeled Interest Rate linking to a row
-labeled Revolver Balance — a link to the wrong row. `F7`, by contrast, carries
-`also changes: fill`: a bold cell where the fill changes at the same edges is a
-header, and the line says so. That is the one reading rule
+Reading the lines above: `Q15:V15` is a typed row inside a formula block — the
+classic overwritten total. `C28` is a row labeled LIBOR linking to a row labeled
+Senior Secured Term Loan B — a link to the wrong row. `P13`, by contrast, carries
+`also changes: fill, alignment`: a bold cell where the fill and alignment change at
+the same edges is a header, and the line says so. That is the one reading rule
 worth holding: **a lone break is the candidate; a break the other layers share is
 structure.** `one cell each side` marks thin evidence, a cell between two that
 happen to agree. For `format is another role's`, the `N of the sheet's M` is the
@@ -151,15 +151,19 @@ The checks, as the report names them:
 | `differs from its twin formulas` | formulas of the same shape that divide by `12` here and `365` there, or add a term the others take away | which side the business meant; the line names a twin |
 | `off the scale of its format` | a typed percent a hundred times its siblings (`30` for 30%) | the unit it was typed in |
 | `input nothing reads` | a typed number beside a label that no formula on any sheet reads (`Tax rate 21%` with no tax line) | in a model being built, the item still to build; in a finished one, a dead assumption or a formula that typed its value |
-| `gap in a labeled row` | a labeled row empty where the rows above and below are filled, or empty in some of their columns | the line left out, or its missing period; `N of M other rows fill the column` says how usual the hole is in its block (3 of 3: the one hole in a full column, and it ranks first; 1 of 3: a column the block mostly leaves empty); `label font differs` marks a heading, which is empty by design |
+| `gap in a labeled row` | a labeled row empty where the rows above and below are filled, or empty in some of their columns | the line left out, or its missing period; `label font differs` marks a heading, which is empty by design |
 | `constant` (the `Constants` section) | a constant typed into a formula, with its uses of the workbook's | a constant typed once where the model types another everywhere |
 | `<layer> format break` | an authored font, fill, number format or alignment thin against its run | with `also changes`, structure; alone, a cell someone touched |
 | `<part> format is another role's` | a link, same-sheet reference or calculation colored as the sheet colors another role | the color convention, per sheet: the majority is the rule |
 | `number stored as text` · `unlocked formula` · `reads outside the workbook` | Excel's own checks: text that parses as a number; a formula a user can type over; a reference to another workbook or a deleted one | as Excel would |
 
-When the task names the kind of defect, pass it as `focus`: the lines whose
-evidence fits that kind move to the top, every line still there. A task can name the kind in many ways
-(`hardcoded`, `hard-coded`, `typed over`): go by the keyword.
+When the task names the kind of defect, pass it as `focus`: the list is then
+ordered by how often findings like each line's have been that kind of defect in
+audited models, every line still there. Measured on a debugging benchmark whose
+tasks name the defect kind, with each model ranked from the others, this puts
+about 60% more planted defects in the first 25 lines than the ranked list alone,
+and more than reading a hand-picked set of checks first. Task names vary in
+spelling (`Embedded Hardcodes`, `Incorrect SIgn Conventions`): go by the keyword.
 
 | The task says | `focus` | Lines about it |
 |---|---|---|
@@ -460,7 +464,7 @@ the bare number), so what the new formula would **read** is answered before
 anything is written. What it would **feed** is not a property of the formula at
 all: a temporary formula is outside the graph, so the dependents of `H26` — what
 reads that location today — are the downstream half, unchanged by your edit. To
-see downstream *values* move, work on a copy: `open_document` with `source` (or simply omit
+see downstream *values* move, work on a copy: fork the session (or simply omit
 `--save`), apply the change, and read the dependent set back — the full what-if
 loop is `sessions.md` §"Experiments and what-ifs".
 
@@ -561,6 +565,6 @@ value you should already know which cell you are materializing and why.
 
 ## Attended workbooks
 
-If the user has the workbook open, do all of the above in that document
-(`run` with its id), and `highlight` the cells as you walk the user through what you found — see
+If the workbook is open in an attended session, do all of the above through the session
+(`run`), and `highlight` the cells as you walk the user through what you found — see
 `interactive.md`.

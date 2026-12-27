@@ -1,11 +1,11 @@
 ---
 name: financial-models
-description: "How the standard financial models are built: the standard lines, their order, signs and units, per model type (bond accounting, real estate, company models: ratios, cost of equity, the valuation bridge, NM values). Load when building, completing or auditing a financial model or template. Triggers on: financial model, three-statement, forecast, schedule, valuation, DCF, WACC, cost of equity, ratios, amortization, bond, real estate, NPV, IRR."
+description: "How the standard financial models are built: the lines a reviewer expects, their order, signs and units, per model type (bond accounting, real estate, company models: ratios, cost of equity, the valuation bridge, NM values). Load when building, completing or auditing a financial model or template. Triggers on: financial model, three-statement, forecast, schedule, valuation, DCF, WACC, cost of equity, ratios, amortization, bond, real estate, NPV, IRR."
 ---
 
 # Financial models: how the standard ones are built
 
-When you build, complete or audit a financial model, its type has conventions an analyst expects —
+When you build, complete or audit a financial model, its type has conventions a reviewer expects —
 the lines, their order, their signs and units, where a balance starts and ends. Identify the model
 type from its sheets and labels, read its section below, then follow the workbook's own layout: the
 page says what each line computes, the workbook says where it goes and how it is written. Where the
@@ -25,7 +25,7 @@ where its siblings keep it is the finding.
 | Subscription (SaaS) company | [corporate models](#corporate-models-three-statements-ratios-and-valuation), then [subscription revenue](#subscription-saas-revenue-build) | MRR, ARR, churn, expansion, CAC, LTV, deferred revenue, billings, cohorts |
 
 **Building a model from nothing** (no workbook yet): there is no existing layout to follow, so lay
-it out the way an analyst expects and keep to it:
+it out the way a reviewer expects and keep to it:
 
 - **Sheets in reading order:** `Assumptions` (every input, nothing calculated), then the build-up
   schedules (revenue, headcount and operating expenses, capex and depreciation, debt), then
@@ -106,8 +106,8 @@ with the premium in the gain/loss line, as the model lays it out), and the endin
 
 ### Income statement and taxes
 
-- Interest expense on the income statement is the effective interest, not the coupon. A label
-  that names one part of interest is that part alone: the non-cash accretion, or the cash paid.
+- Interest expense on the income statement is the effective interest, not the coupon. A label like
+  "Interest expense (amortization)" is the amortization part alone; "(coupon)" is the cash part.
 - The tax side follows the treatment the task states. Typical statements:
   - Tax carries the bond at face (or at issue price) and amortization is not deductible each year:
     the yearly book–tax difference is the amortization; deferred tax = difference × tax rate, and
@@ -144,7 +144,7 @@ they say otherwise.
 | --- | --- | --- |
 | Beginning balance | the prior period's ending | first period: the opening amount |
 | Mandatory repayment | −original amount × scheduled % | stops at the balance |
-| Voluntary repayment (sweep) | −MIN(cash available to this tranche, balance after mandatory) | never below 0 cash: floor it at 0 |
+| Voluntary repayment (sweep) | −MIN(cash available to this tranche, balance after mandatory) | never below 0 cash: `-MAX(0, MIN(...))` |
 | Ending balance | beginning + repayments | |
 | Interest | rate × beginning balance, unless the task or a label says average | average: rate × (beginning + ending) / 2 |
 
@@ -204,7 +204,7 @@ Columns run acquirer, target, adjustments, consolidated, and the consolidated co
 
 The income statement adds the two companies line by line. Tax is rate × pretax income and is stored
 positive; the NCI share is target net income × (1 − ownership %), also positive, and net income to
-common subtracts it, whatever the label's wording. The NCI share belongs in the adjustments
+common subtracts it, even under a label starting "Less:". The NCI share belongs in the adjustments
 column and the consolidated column; net income to common in the consolidated column only. Leave both
 empty in the acquirer's and target's columns. Later balance sheets roll from the
 acquisition date: cash + the change in cash; NCI + NCI's income − its dividends; equity + net income
@@ -222,8 +222,8 @@ to common − common dividends; other lines hold. Dividends are negative in cash
   book value acquired, intangibles and goodwill = their allocated amounts.
 - After the acquisition date, cash = prior cash + the period's net income and non-cash items as the
   supporting schedules give them, and intangibles and goodwill hold.
-- Cash taxes on operations = operating profit × rate. Tax on equity income follows the treatment
-  the model or the task states. Total tax expense adds them.
+- Cash taxes on operations = operating profit × rate. Deferred tax on equity income = equity income ×
+  (1 − dividends-received deduction) × rate. Total tax expense adds them.
 - An adjustments column on the balance sheet is after − before, line by line.
 
 ### Purchase price allocation
@@ -271,7 +271,8 @@ one; the model's own labels, units and signs still win where they say otherwise.
 - A per-unit or per-SF column beside annual dollars is a ratio of that line: annual amount ÷ units,
   or ÷ (units × average SF), and ÷ 12 again when the column is monthly ("$/SF/mo", "per unit per
   month"). Read the column header for which; the same divisor applies to every line in the column,
-  totals included.
+  totals included. In a multifamily or rent-roll model, a column headed only `$/SF` or `/SF` is per
+  SF per month: rents there are monthly, so it divides by 12 too.
 - Percent inputs stay percents: a 4.5% vacancy is `0.045` or a reference to the input cell.
 
 ### The revenue build
@@ -320,7 +321,7 @@ Worked example (invented): 50 units at $1,800/month: GPR = 1,800 × 50 × 12 = 1
 
 How a company model is conventionally completed — the three statements, the ratio sheet, the cost of
 capital and the valuation bridge. Most of its lines have more than one textbook definition; the
-standard one is below unless the label or the model's own rows say otherwise.
+reviewer expects the one below unless the label or the model's own rows say otherwise.
 
 ### Read the model's own definitions first
 
@@ -344,7 +345,7 @@ standard one is below unless the label or the model's own rows say otherwise.
 | Return on (average) equity | PAT / (average) total equity | "attributable" or "after minority" in the label: net profit after minority / (equity − minority interest) |
 | PAT margin | PAT / revenue | |
 | Net (profit) margin | net profit after minority interest / revenue | the model's own line names decide between PAT and net profit |
-| Book value per share | (total equity − minority interest − preference capital, where the balance sheet lists them) / shares | the shares the model's market cap uses |
+| Book value per share | (total equity − minority interest − proposed dividend or preference capital, where the balance sheet lists them) / shares | the shares the model's market cap uses |
 | EBITDA | EBIT + depreciation and amortization | or revenue − operating costs before D&A, as the income statement is laid out |
 | Interest coverage | EBITDA (or EBIT, as labeled) / finance cost | |
 | Receivables, payables, inventory as % of sales or COGS | balance / flow, on the **average** balance where the model's days rows average | a forecast % held at the average of the historical years shown |
@@ -354,13 +355,14 @@ standard one is below unless the label or the model's own rows say otherwise.
 ### Cost of equity and WACC
 
 - Cost of equity (CAPM) = risk-free rate + beta × equity risk premium.
-- Adjust it as the label says: a premium (company-specific, size) adds, `= CoE + premium`.
+- Adjust it as the label says: a **discount** applied to the cost of equity compounds,
+  `= CoE × (1 + discount)`; a **premium** (company-specific, size, liquidity) adds, `= CoE + premium`.
 - Post-tax cost of debt = pre-tax cost × (1 − tax rate). WACC = E/(D+E) × Ke + D/(D+E) × Kd × (1 − t).
 
 ### Valuation bridge
 
 - Equity value = enterprise value − total borrowings + cash and cash equivalents − minority interest.
-  Cash includes every cash-like line the balance sheet lists, such as short-term deposits and
+  Cash includes every cash-like line the balance sheet lists: other bank balances, deposits and
   liquid current investments, not the cash line alone.
 - Value per share = equity value / shares. A sensitivity table of "implied value" against WACC and
   growth tabulates what the valuation summary reports — per share when it reports a price.
@@ -378,7 +380,7 @@ standard one is below unless the label or the model's own rows say otherwise.
 Where a ratio is undefined or not meaningful — a zero or negative denominator, a near-zero base (a
 loan repaid to a sliver, a growth base of a few units), a negative valuation multiple — write the
 placeholder the model already uses (`NM`, `NA`, `N/A`) as text. Never leave the cell empty or let an
-error show.
+error show. For multiples: `=IF(IFERROR(x,"NA")<0,"NM",IFERROR(x,"NA"))`.
 
 ### Checks
 
@@ -388,8 +390,9 @@ flow − cash on the balance sheet.
 
 Worked example (invented): borrowings 120 short + 380 long, equity 1,250, minority 50, PAT 210,
 assets 2,000 opening and 2,200 closing. Debt / Equity = 500 / 1,250 = 0.40. Return on average assets
-= 210 / 2,100 = 10.0%. CoE: 7% + 1.1 × 6% = 13.6%, plus a 2% specific premium, 15.6%. EV 3,000,
-cash 140, short-term deposits 60: equity value = 3,000 − 500 + 200 − 50 = 2,650.
+= 210 / 2,100 = 10.0%. CoE: 7% + 1.1 × 6% = 13.6%; with a 10% liquidity discount, 13.6% × 1.10 =
+14.96%, plus a 2% specific premium, 16.96%. EV 3,000, cash 140, other bank balances 60: equity value
+= 3,000 − 500 + 200 − 50 = 2,650.
 
 
 ### Subscription (SaaS) revenue build

@@ -37,8 +37,8 @@ This is the whole read surface. Nothing below adds a call; it explains these.
 
 | Subject | The line | What the report carries |
 |---|---|---|
-| workbook | `wb` | a short summary of **every** sheet, one line per non-empty layer — `content` (extent · cells · blocks · zones · kinds), `formula` (extent · cells · regions · distinct · zones, and how many have breaks), `errors` / `calc failures` / `circular` when non-zero, `anomalies` (extent · cells · regions · a count per check) when any fire, `tables` (extent · cells · names), `pivots`, a line per floating type — `charts` (count · names), `shapes` (count · how many carry text), `pictures`, `slicers` — `style` (used range · distinct fonts, formats, fills, borders, alignments), `twin of` (identical formula partition). Under a `shapes` line, the text written on that sheet's shapes, quoted and located: notes the workbook's author left for its reader, so use them to understand the model, as you would a label. Then `Errors` and `Calc Failures` as sheet-qualified region listings (`Errors` includes chart series whose reference is `#REF!`), `Anomalies` — the workbook's highest-ranked findings, sheet-qualified, with the call that lists the rest — the defined-name roster and code. Each sheet's structure is its own report |
-| sheet | `wb.getWorksheet('Sales')` · `wb.getSelectedWorksheet()` (the active sheet — the first unless something selected another) | used range, selection, the scalar-kind census, `Errors` and `Calc Failures`, then `Anomalies` — what breaks a pattern, one line per region, highest rank first, each with its evidence (`analysis.md` §Flagged) — then one section per feature partition: `Contentful` one line per zone (a block with its holes: name, shape and header, the columns that are not full, largest first), `Formula` one line per zone (a line of one formula, with what breaks it; §Zones), style features as per-attribute histograms (region lists via `getRegions(feature)`). Closes with `Tables` and `Pivot Tables`, then the floating layer — the only content that is not in cells — one section per type: `Charts` (labeled lines under each chart's row say what it plots: `series`, `names`, `categories`), `Shapes` (the text written on a shape rides its row, and those rows lead), `Pictures`, `Slicers` |
+| workbook | `wb` | a short summary of **every** sheet, one line per non-empty layer — `content` (extent · cells · blocks · kinds), `formula` (extent · cells · regions · distinct), `errors` / `calc failures` / `circular` when non-zero, `anomalies` (extent · cells · regions · a count per check) when any fire, `tables` (extent · cells · names), `pivots`, a line per floating type — `charts` (count · names), `shapes` (count · how many carry text), `pictures`, `slicers` — `style` (used range · distinct fonts, formats, fills, borders, alignments), `twin of` (identical formula partition). Under a `shapes` line, the text written on that sheet's shapes, quoted and located: notes the workbook's author left for its reader, so use them to understand the model, as you would a label. Then `Errors` and `Calc Failures` as sheet-qualified region listings (`Errors` includes chart series whose reference is `#REF!`), `Anomalies` — the workbook's highest-ranked findings, sheet-qualified, with the call that lists the rest — the defined-name roster and code. Each sheet's structure is its own report |
+| sheet | `wb.getWorksheet('Sales')` · `wb.getSelectedWorksheet()` (the active sheet — the first unless something selected another) | used range, selection, the scalar-kind census, `Errors` and `Calc Failures`, then `Anomalies` — what breaks a pattern, one line per region, highest rank first, each with its evidence (`analysis.md` §Flagged) — then one section per feature partition: data blocks one line each (shape and header, largest first), formula regions with their formulas, style features as per-attribute histograms (region lists via `getRegions(feature)`). Closes with `Tables` and `Pivot Tables`, then the floating layer — the only content that is not in cells — one section per type: `Charts` (labeled lines under each chart's row say what it plots: `series`, `names`, `categories`), `Shapes` (the text written on a shape rides its row, and those rows lead), `Pictures`, `Slicers` |
 | regions | `sheet.getRegions(features?)` · also on any range | the uniform blocks carrying the feature, each with the payload it was partitioned on; the default `contentful` partition profiles each block instead (below). The same listing the sheet report embeds |
 | cell range | `wb.getRange('Sales!A1:D9')` | **the values**, as an A1-labelled table, plus the kind census, the formula blocks, spills, intersecting tables, the charts, shapes and pictures floating over it (with the text written on those shapes), the conditional-format and data-validation rules over it, and the dependency graph, whose `Dependents` count the charts that plot the range — this is how you read cells |
 | cell | `range.getCell()` · `wb.getCell('WACC!H2')` | one cell, every facet: type, display text, underlying value when it differs, formula, merge and spill state, the **rendered** style, the `Formula Row`/`Column` consistency run, the `Anomalies` that fire at it, precedents and dependents |
@@ -221,8 +221,9 @@ convention lives in which feature is `analysis.md`.
 
 The contentful partition does not just tell you where the blocks are; each one
 comes back described. The follow-up call you would have made is already in the
-answer when you ask for the partition (`sheet.getRegions()`); the sheet report
-gives the same one-line profile per zone (§Zones):
+answer — and it arrives the same way whether you asked for the partition
+(`sheet.getRegions()`) or just returned the sheet, since the sheet report embeds
+this listing:
 
 ```text
 # Regions — contentful (4)
@@ -267,7 +268,7 @@ Bounds are explicit. Above the scan budget a block is profiled from a leading
 slice and says `profiled from the first N rows of M`; past the profile cap, the
 remaining regions still list but say `not profiled`. Neither ever goes quiet, and
 neither is a knob you turn — the note names the call that answers it. A sheet
-report classifies up to 12 zones, one line each (shape and header, no column
+report classifies up to 12 blocks, one line each (shape and header, no column
 lines); `getRegions('contentful')` and the range report print the column lines, and
 `getStats()` is the call when you want one block exactly.
 
@@ -278,60 +279,6 @@ blocks × series, both capped, so no report above range altitude grows with your
 data. The cells themselves are a `Values` section, and only the range report has
 one — because only there did you say which cells.
 
-### Zones — how the sheet report lists formulas and data
-
-`getRegions` is exact: a region is one rectangle of one payload, so one typed-over
-cell cuts a formula row into two regions and one empty cell cuts a table into
-several blocks. The sheet report reads those two partitions one level up, as
-**zones**: the area one payload mostly fills, with what fills the rest named on
-the same line as its **breaks**.
-
-```text
-## Contentful (52 cells · 6 regions · 3 zones)
-  A3:H7    5×8  "FY24A" · by row · header column A · fill H 2/5, A:B 4/5
-  A10:D13  4×4  "Check" · header row 10
-  A1       1×1  'Forecast
-
-## Formula (21 cells · 8 regions · 7 distinct)
-  distinct  =RC[-1]*(1+R[1]C) ×5 C4:G4 · =RC[-1]*1.03 ×4 C6:D6, +1 block · =R[-3]C-R[-1]C ×4 C7:F7 · =R[-2]C-R[-1]C ×3 B13:D13 · =R[-6]C ×2 C12:D12 · =R[-7]C ×2 C11:D11 · =R[-3]C+R[-1]C ×1 G7
-  functions no function ×21
-  breaks    2 of 6 zones · typed ×1 E6 · other formula ×1 G7
-  C4:G4    1×5  =B4*(1+C5)
-  C6:G6    1×5  =B6*1.03 · breaks: 1 typed E6
-  C7:G7    1×5  =C4-C6 · breaks: 1 other formula G7 =G4+G6
-  C11:D11  1×2  =C4
-  C12:D12  1×2  =C6
-  B13:D13  1×3  =B11-B12
-```
-
-- **A `Formula` line is a zone**: the address is the whole line of cells, the
-  formula is the one most of it holds, written as it stands at the zone's first
-  cell that holds it. `breaks:` counts what else is in the line by kind: `typed`
-  (a value typed among the formulas), `other formula` (with the first one's
-  text) and `empty`. A break has no line of its own.
-- **The `breaks` line leads the listing** with the typed and other-formula break
-  cells of the sheet. Read it as a list of places to look, not of defects: a
-  model whose first period is an actual and whose total closes a column has one
-  `other formula` break per row by design. The break that is alone in its
-  column, where the rows above and below have none, is the one to open.
-- **A typed value at the end of a line is outside the zone**; only one between
-  formulas is `typed`. Another formula at an end is a break while the zone's
-  formula still holds more than two thirds of the line; two formulas that share
-  a row more evenly are two zones.
-- **`also at`** folds zones with the same formula and no breaks into the first
-  of them, so a formula filled across twelve rows of a block is one line.
-- **A `Contentful` line is a block with its holes.** The quoted text is the
-  zone's name, the first text of its header lines; `fill H 2/5` says column H
-  holds 2 of the zone's 5 rows, listed only for columns that are not full, the
-  emptiest first. The profile note (`header row 10`, `by row · header column A`)
-  is the one described above. A zone that holds an authored table lists as its
-  blocks, so the table keeps its own line.
-- The workbook report counts them on each sheet: `6 blocks · 3 zones` on
-  `content`, and `6 zones, 2 with breaks` on `formula`.
-
-`getRegions('formula')` and `getRegions('contentful')` still return the exact
-rectangles, and are what you loop over.
-
 ### Many blocks — loop, or fan out
 
 A sheet with dozens of contentful regions is a list of **independent** units of
@@ -341,11 +288,11 @@ work, and the right move depends on what each unit needs:
   costs nothing in context: the loop belongs in the run.
 - **Judgment over N regions → fan out**, one sub-agent per region, if your
   harness has them. "Does this block look wrong?" is not something a loop
-  answers. Give each agent the region's **address** and the same `document` id;
+  answers. Give each agent the region's **address** and the same `session_id`;
   it can call `run` and `grep` against the live workbook itself.
 
 One rule if you fan out: **read in parallel, write through one agent.** Parallel
-readers are fine. Parallel writers in one document collide on the drift guard
+readers are fine. Parallel writers against one session collide on the drift guard
 (`original_commit_id`) and you will spend the round trips you were trying to
 save. Collect the findings, then apply the changes in a single sequence.
 

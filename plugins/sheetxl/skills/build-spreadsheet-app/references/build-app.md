@@ -39,11 +39,10 @@ the folder did not already answer. Then build. Do not interview in rounds.
 
 When more than one person will use it ("our team", "our customers"), the third
 question becomes: **where are workbooks kept, and do two people edit the same one
-at once?** Live shared editing is in beta, and the host server it needs is not
-available to install yet. So storage, access and conflicts are still the app's
-([ui-app](ui-app.md) §3, "Several people, one workbook"). "Like Google Sheets"
-usually means live co-editing: say plainly what the app will have today, and that
-co-editing can be added when the server is available.
+at once?** SheetXL runs in each user's browser and has no built-in shared editing,
+so storage, access and conflicts are the app's ([ui-app](ui-app.md) §3, "Several
+people, one workbook"). "Like Google Sheets" usually means live co-editing: say
+plainly that the app will not have it, and what it will have instead.
 
 For a service or job, the third question is **which cells are the inputs and which
 are the outputs**. Find them in the workbook yourself first (its labels say most of

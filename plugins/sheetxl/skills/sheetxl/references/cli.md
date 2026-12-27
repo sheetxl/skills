@@ -178,7 +178,7 @@ sheetxl -e "wb.getWorksheet('Assumptions').getRegions()" scratch.sxl  # …fast 
 sheetxl -f fix.ts scratch.sxl --out out.xlsx                      # deliver xlsx
 ```
 
-**Or use the MCP server**, where a document stays open between calls and copying,
+**Or use an MCP session**, where the engine stays warm across calls and forking,
 undo and restore are in-memory operations rather than file rewrites
 (`sessions.md`). For a large workbook and a long edit–verify loop, this is the
 right answer.

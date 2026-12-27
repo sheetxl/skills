@@ -1,6 +1,6 @@
 ---
 name: build-spreadsheet-app
-version: 1.1.0-beta.1
+version: 1.0.8
 description: "Build an app, web page, program or service that has a spreadsheet in it or works with spreadsheets, on SheetXL: a full Excel-like spreadsheet app, a spreadsheet grid embedded in an existing React app or site, a spreadsheet on a plain HTML page from a CDN script tag, or a headless Node program, API or scheduled job that reads, calculates or writes .xlsx files. What to ask the user first, which create-sheetxl template fits, and what done looks like. Use when the request is to build or embed something, not to work on one workbook. Triggers on: build me an app, spreadsheet app, Excel-like app, embed a spreadsheet, spreadsheet component, React spreadsheet, data grid with formulas, add a spreadsheet to my site, web page, HTML, CDN, script tag, Vue, Svelte, Node service, API that calculates a workbook, automate spreadsheets, scaffold, template, create-sheetxl, @sheetxl/sdk, @sheetxl/studio-mui."
 ---
 
@@ -40,11 +40,10 @@ the folder did not already answer. Then build. Do not interview in rounds.
 
 When more than one person will use it ("our team", "our customers"), the third
 question becomes: **where are workbooks kept, and do two people edit the same one
-at once?** Live shared editing is in beta, and the host server it needs is not
-available to install yet. So storage, access and conflicts are still the app's
-([ui-app](references/ui-app.md) §3, "Several people, one workbook"). "Like Google Sheets"
-usually means live co-editing: say plainly what the app will have today, and that
-co-editing can be added when the server is available.
+at once?** SheetXL runs in each user's browser and has no built-in shared editing,
+so storage, access and conflicts are the app's ([ui-app](references/ui-app.md) §3, "Several
+people, one workbook"). "Like Google Sheets" usually means live co-editing: say
+plainly that the app will not have it, and what it will have instead.
 
 For a service or job, the third question is **which cells are the inputs and which
 are the outputs**. Find them in the workbook yourself first (its labels say most of

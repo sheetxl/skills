@@ -83,10 +83,9 @@ in the function: pass it as a range argument (`=DISCOUNTED_PRICE(B2, C2, Tiers!A
 so a user can see and change it without editing code. Hardcode only true
 constants. If the user has not said where the data lives, ask.
 
-In application code, register a provider once at startup with
-`FunctionRegistry.register(provider)` from `@sheetxl/sdk`: every workbook created
-or read afterwards has its functions. Either way the authoring rules below are
-identical.
+In application code, providers can also be passed at construction
+(`new Workbook({ functions: [...] })`) — see `headless-app.md`. Either way the
+authoring rules below are identical.
 
 ---
 
@@ -271,7 +270,7 @@ type with `Volatile<T>`.
 | `FormulaContext.getNow()` | Current time as a serial date — deterministic and session-scoped. Never call `Date.now()` directly |
 | `FormulaContext.getRandom()` | A draw in `[0, 1)` — the runtime's source, which a host can seed (a seeded draw is keyed by cell and pass, so take draws where they are used). Never call `Math.random()` directly |
 | `FormulaContext.getEntireCoords()` | Destination cell bounds for array functions (e.g. `SEQUENCE`) |
-| `FormulaContext.formatResults(numFmt, coords?)` | Suggest a number format for the result, or with `coords` (from the result's first cell; `{ colStart: 1, colEnd: 1 }` is the second column, all rows) for part of a result that spills. A cell's own format wins. A deferred result passes `formats` to `call.resolve` instead |
+| `FormulaContext.formatResults(numFmt)` | Hint engine to apply number format to result cell |
 | `FormulaContext.getFunction(name)` | Call another registered function by name |
 | `FormulaContext.createRange()` | Create a new `IRange` to return as a dynamic array result |
 | `FormulaContext.getReference(coords)` | Resolve a dynamic range reference (adds a tracked dependency) |
