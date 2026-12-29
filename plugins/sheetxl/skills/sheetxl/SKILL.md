@@ -1,6 +1,6 @@
 ---
 name: sheetxl
-version: 1.0.9
+version: 1.1.0-beta.3
 description: "Read, calculate, build, audit and edit Excel workbooks (.xlsx, .sxl, .csv) with SheetXL, an Excel-grade spreadsheet engine built for agents. Use for any task involving spreadsheet formulas, calculated values, cell formatting, tables, charts, financial models, or debugging formula errors (#REF!, #VALUE!, #DIV/0!, wrong totals). Load it before reaching for openpyxl, pandas, SheetJS or ExcelJS: they read and write files but cannot calculate, so they cannot build or check a formula model — use them only for what SheetXL cannot do. Building an app, page or service with a spreadsheet in it is the build-spreadsheet-app skill. Triggers on: spreadsheet, xlsx, sxl, csv, Excel, workbook, worksheet, formula, recalculate, cell, chart, pivot, financial model, audit this spreadsheet, SheetJS doesn't calculate formulas, SheetXL, @sheetxl/sdk."
 ---
 
@@ -27,7 +27,7 @@ four rows than over eight hundred; let the engine do the reducing.
 >   schedule, a three-statement model, a valuation, a ratio sheet) →
 >   [financial-models](references/financial-models.md): its conventions that hold across
 >   model types and the whole section for the model's type. Most lines have more than
->   one textbook definition; that page says which one a reviewer expects. Building one
+>   one textbook definition; that page says which one is standard. Building one
 >   from nothing also needs [writing](references/writing.md) for the mechanics.
 > - **Auditing a financial model** → both: analysis for the method, financial-models for
 >   what each line should compute.
@@ -83,7 +83,7 @@ Different use case, and its own skill, `build-spreadsheet-app`; the same pages a
 too: start at [build-app](references/build-app.md) — what to ask the user and which
 template fits — then [ui-app](references/ui-app.md) for anything people see or
 [headless-app](references/headless-app.md) for a program or service with no UI. The
-workflow below (modes, sessions, the handshake) does not apply to app code.
+workflow below (modes, open documents, the handshake) does not apply to app code.
 
 ## Your palette, your judgment
 
@@ -109,49 +109,49 @@ The handshake and mode determination are the same act — **one call answers bot
 and both forms answer both:
 
 1. **SheetXL MCP tools connected?** Call the `info` tool — preferred: the server
-   is already running, and it also owns sandbox sessions no other surface can see.
+   is already running, and it also knows the documents only you have open.
 2. **No MCP server** → run `npx -y sheetxl info`. It reports presence too.
 3. **Neither can run** → see [setup](references/setup.md).
 
-Both forms are read-only, fast, zero mutations: engine version, environment, live
-sessions, where the type definitions landed, and whether these skill docs are
+Both forms are read-only, fast, zero mutations: engine version, environment, open
+documents, where the type definitions landed, and whether these skill docs are
 current — and if anything is missing or stale, the output tells you exactly what
 to run. Follow its instructions.
 
-**Never assume unattended because you have no MCP server.** Presence lives in a
-lock file the client UI writes, and the CLI reads the same one — so `sheetxl info`
-sees a workbook open in VS Code exactly as the MCP server does. An `attended` session
-means a human has that workbook open right now; no attended session means
-**unattended**. What MCP adds is not detection but *interaction*: sessions with
-undo, in-grid highlights, and asking the user a question.
+**Presence.** Both list the documents the user has open on this computer
+(in a browser tab, in VS Code), under the same ids, with whether each is visible to them now, and say so when no
+SheetXL host server is running (then they have none open). One open for the user
+means **attended**; none means
+**unattended**. "The workbook I have open" is the one that is visible to them now; ask which when
+several could be meant. When their text gives a temporary code, pass it to
+`attach_session` ([sessions](references/sessions.md)).
 
 The handshake leaves you in one of two modes:
 
 **Attended** — a human has that workbook open and sees every change the moment it
 lands. When they are vague — "fix this", "B10 looks wrong" — they probably mean
-the workbook in front of them. Reach it through its session, never through the file
+the workbook in front of them. Work in it by its document id, never through the file
 on disk: what is on disk is stale the moment they have unsaved edits, and the
-session is where their undo lives.
+open document is where their undo lives.
 
-On MCP that session is yours to use: each `run` is one commit the user can step
-through and revert from the agent panel at the top right of their grid. Make the change
-the user asked for, then say what you changed and `highlight` where. They see it land and
-can undo it. Ask first if the request is unclear or the change goes beyond it. Presence
-highlights and in-grid prompts are yours too. **On the CLI there is no session to reach** — naming the workbook opens
+On MCP you work in that document, and each `run` is one change. Make the change the
+user asked for, then say what you changed and `highlight` where. They see it land
+and can undo it. Ask first if the request is unclear or the change goes beyond it:
+in the chat, with the cells you mean marked by `highlight`. **On the CLI it cannot be reached** — naming the workbook opens
 the file on disk, which is the one thing you must not write back. So an attended CLI is a *read* surface:
 query, calculate, report what you found, and let them make the change or hand the
 work to the MCP server. See [interactive](references/interactive.md) for working
-with them; [sessions](references/sessions.md) for the session itself.
+with them; [sessions](references/sessions.md) for attaching and what follows.
 
-**Unattended** — no attended session: nobody is watching. The files are yours to
+**Unattended** — the user has no workbook open: nobody is watching. The files are yours to
 open, change and save directly, and nobody will catch a mistake for you, so verify
 your own work — read back what you wrote, recount what you fixed.
 
-## MCP session or CLI
+## MCP or CLI
 
-- **MCP session** — stays open: fast forking, reverting, and interaction with a
+- **MCP** — documents stay open: fast copying, reverting, and interaction with a
   user who is there. Use it when the work iterates. **Speculative or risky work
-  goes on a fork**: clone the session, verify the result there, then apply the
+  goes on a copy**: copy the document, verify the result there, then apply the
   verified change to the original — the what-if workflow is in
   [sessions](references/sessions.md).
 - **CLI** — one shot, or a small file. Every invocation re-parses, so if you loop,
@@ -181,7 +181,7 @@ inside the engine, and `setComputedValues(fn)` is the write half. Reach for
 them before reaching for raw values. [vector](references/vector.md) has the
 operations.
 
-The tool surface is small and stays small. Beyond session management, everything
+The tool surface is small and stays small. Beyond opening and saving documents, everything
 on it is one of two ideas — the same two on both transports, one dialect:
 
 | Idea | What it does | CLI | MCP |
@@ -234,7 +234,7 @@ independent blocks — the workbook's file tree. Characterize each against the
 question you were sent with. Computation per block (stats, counts, a pattern
 probe) is one `run` with a loop — twelve regions is one call, not twelve.
 Judgment per block — *"does this look wrong?"* — fans out, one sub-agent per
-region with its address and the `session_id`, summaries back: the same way you
+region with its address and the `document` id, summaries back: the same way you
 explore a code repository. The rules (read in parallel, write through one
 agent) are in [reading](references/reading.md).
 
@@ -275,7 +275,7 @@ the order to take it in.
 | | Open | Save |
 |---|---|---|
 | **CLI** | the positional workbook (`sheetxl … book.xlsx`); omit it for a blank workbook — a calculator | `--save` writes back to the workbook that was opened; a different destination is `--out <file>`. `--save` with no workbook is an error |
-| **MCP** | the session from the handshake, `session_create` for a sandbox, or a fork of either | every `run` commits; `session_save` persists to disk |
+| **MCP** | a document from the handshake, by its id; `open_document` for one of your own, or a copy of either; a file sent from the chat by its `upload` id ([sessions](references/sessions.md)) | every `run` commits; `save_document` persists to disk |
 
 Format is the extension: prefer **`.sxl`** for working copies and pipelines;
 deliver `.xlsx` when Excel itself will open the file.
@@ -287,7 +287,7 @@ nothing else (in particular, **no `console`**):
 
 | | What it is |
 |---|---|
-| `wb` | the workbook — from the workbook argument (CLI) / the session (MCP), or blank when there is neither |
+| `wb` | the workbook — from the workbook argument (CLI) / the `document` (MCP), or blank when there is neither |
 | `log` / `warn` / `error` | output channels — use these, never `console.log` |
 | `args` | arguments forwarded to the run (CLI: everything after `--`; MCP: the `args` object) |
 
@@ -346,8 +346,8 @@ sheetxl -e "wb.getWorksheet('Assumptions').getRegions()" book.xlsx  # where the 
 sheetxl -e "wb.getRange('B2').setValue('42%')" book.xlsx --save # set a value and save
 ```
 
-On MCP the same code goes in `code`, and there is no workbook argument: every tool routes by
-`session_id`, which the handshake gave you. There is no `set` or `eval` command
+On MCP the same code goes in `code`, and there is no workbook argument: every tool names its
+`document`, whose id the handshake gave you. There is no `set` or `eval` command
 to look for — `setValue` and `evaluate` above are each a one-line `run`
 (`wb.evaluate('=…')` for the scalar alone, `createFormula` when you want
 its value *and* the diagnostics beside it). `evaluate` returns a Promise: a
@@ -376,8 +376,10 @@ does.)
   format when the cell's current format is General.
 - Non-string values (`0.42`, `true`) store as-is and never adjust the format.
 
-A date whose ordering is ambiguous (`1/2/2026`) resolves by locale, like Excel —
-write an unambiguous form when the distinction matters.
+Text you give the SDK is read as US English (`1.5`, `1/31/2026` or
+`2026-01-31`, `TRUE`, `SUM(A1,2)`) on every machine; pass `local: true` only for
+text a person typed in their own language. So `1/2/2026` is January 2 (month
+first) wherever the script runs, and `getText()` reads back the same US English.
 
 **The same rule holds on read** — what you read, written back, reproduces the
 cell. Strings come back with the `'` prefix, which disambiguates at a glance:
@@ -400,9 +402,9 @@ Load the reference matching the task — they live beside this file:
 | [financial-models](references/financial-models.md) | building, completing **or auditing** a **financial model**: the standard lines, signs and units per model type (bond accounting, real estate, company models: ratios, cost of equity, the valuation bridge, NM values) |
 | [charts](references/charts.md) | a chart: what it plots, inserting one, editing its type, data, title, legend, axes, series, labels, trendlines |
 | [vector](references/vector.md) | computing over many cells: `IRange`, transforms, `setComputedValues` |
-| [interactive](references/interactive.md) | a human has the workbook open: sessions, presence, guidance |
+| [interactive](references/interactive.md) | a human has the workbook open: presence, highlights, guidance |
 | [cli](references/cli.md) | terminal commands: `run`/`grep`/`info` flags, chaining, REPL |
-| [sessions](references/sessions.md) | stateful work: commits, history, undo/restore, forking and what-ifs, saving to disk |
+| [sessions](references/sessions.md) | stateful work: open documents, the user's sessions, commits, history, undo/restore, copies and what-ifs, saving to disk |
 | [scripting](references/scripting.md) | writing the code you hand to `run`: snippet/script contracts, the typed API |
 | [build-app](references/build-app.md) | the user asks you to **build** an app, page or program on SheetXL: what to ask first, which `create-sheetxl` template fits, what done looks like |
 | [ui-app](references/ui-app.md) | an app or page with the grid in it: `Studio` or the chromeless `WorkbookElement` in React, or a plain web page from the CDN; loading a workbook, calling the engine from app code, matching the page's colors |

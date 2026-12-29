@@ -8,7 +8,7 @@ description: "SheetXL sheet interaction: reading and writing cell values, naviga
 > Part of the SheetXL skills. Routing is the `sheetxl` skill's `SKILL.md`. Code below
 > is run-context code (`scripting.md`): snippet form — no `await`, and nothing to
 > import (the context is already in scope); every statement auto-awaits. Files
-> open via the workbook argument and save via `--save` (CLI) or sessions
+> open via the workbook argument and save via `--save` (CLI) or `save_document`
 > (MCP); application code goes through `headless-app.md` or `ui-app.md`. To understand structure
 > first, see `reading.md`.
 
@@ -18,7 +18,7 @@ and read via `ICellRange`) · Formulas and the calculation engine · Navigation
 sheets · After writing: verify
 
 This reference covers interacting with a sheet — reading and writing cell
-values, navigating ranges, and applying styles. In an attended session,
+values, navigating ranges, and applying styles. In a document the user has open,
 changes appear in the user's UI immediately — follow the rules in
 `interactive.md`.
 
@@ -49,6 +49,10 @@ gives a General cell its matching number format, and a cell that already has one
 keeps it. A formula keeps the cell's format either way.
 `setValue('42%')` and `setValue(0.42)` produce different results: the first stores
 `0.42` with a percent format applied; the second stores `0.42` with no format.
+
+Text you give the SDK is read as US English (`1.5`, `1/31/2026` or `2026-01-31`,
+`TRUE`, `SUM(A1,2)`) on every machine; pass `local: true` only for text a person
+typed in their own language.
 
 The full encoding contract — `'` text prefix, formulas, errors, round-trip — is
 the **Value encoding** section of the `sheetxl` skill's `SKILL.md`. It is the same rule in
@@ -135,7 +139,8 @@ cell.getType()   // => ScalarType.Error
 ```
 
 `getText()` round-trips through `setValue()` — a value read with `getText()` can
-always be written back and interpreted identically. That is the round trip, not
+always be written back and interpreted identically. Both are US English on every
+machine; `getText({ local: true })` is the text a person reads in their own locale. That is the round trip, not
 the input spelling: `'2024-01-01'` comes back as `'1/1/2024'`, and both name the
 same serial.
 

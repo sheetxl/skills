@@ -46,7 +46,7 @@ npx -y sheetxl info            # zero-install: npx fetches and caches
 npm install -g sheetxl         # or: global install
 ```
 
-**MCP server** (sessions, audited edits, undo — and human detection):
+**MCP server** (open documents, audited edits, undo — and human detection):
 
 - Claude Code or Codex: the `sheetxl` plugin carries the server and this skill —
   `claude plugin marketplace add sheetxl/skills` then `claude plugin install sheetxl@sheetxl`
@@ -61,7 +61,7 @@ npm install -g sheetxl         # or: global install
 - Newly registered servers usually attach at the next session — say so, and do
   not claim the MCP tools until they are actually connected.
 
-**VS Code extension** (human in the loop: attended sessions, live highlights,
+**VS Code extension** (human in the loop: the workbook open beside you, live highlights,
 prompts). Ask first — this installs software into their editor:
 
 ```bash
