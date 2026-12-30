@@ -130,9 +130,11 @@ workbook; `Studio`'s `onDirtyChange` says when there is something unsaved). Load
 back with `workbook={{ source: '/api/sheets/' + id }}`. `.sxl` is smaller and keeps
 everything SheetXL has; `.xlsx` when users download the file for Excel.
 
-**Several people, one workbook.** SheetXL has no built-in multi-user editing: each
-browser holds its own copy. A team app keeps workbooks on its own server (the save
-and load above, behind the app's auth) and decides what happens when two people
+**Several people, one workbook.** Live shared editing is in beta: Studio's
+`HostPlugin` adds a Share panel, and `@sheetxl/host-client` carries the edits between
+people through a host server. That server is not available to install yet, so do not
+build on it: each browser holds its own copy. A team app keeps workbooks on its own
+server (the save and load above, behind the app's auth) and decides what happens when two people
 save the same one (last write wins, or a lock while someone edits). Ask the user
 which before building: where workbooks are stored, who can open which, and whether
 two people edit at once.
@@ -176,8 +178,8 @@ const [wb, setWb] = useState<IWorkbook | null>(null);
 Look names up before calling something new: `npx sheetxl api <name>` answers from
 the shipped types in one call (`api ICellRange` lists its members); the types are
 the authority. `select()` on a range is how an app
-shows a user a cell; the in-grid `highlight` and `prompt` exist only inside an
-MCP session, not in app code.
+shows a user a cell; the in-grid `highlight` exists only inside an MCP session,
+not in app code.
 
 ## 5. Match the page's look
 
