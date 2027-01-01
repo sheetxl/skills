@@ -1,32 +1,39 @@
 ---
 name: setup
-description: "Fallback install instructions for when SheetXL is not available and `sheetxl info` cannot run — bootstrap requirements (Node), per-client MCP registration, the VS Code extension, and skills installation. The primary path is `npx -y sheetxl setup agent`; use this reference only when no SheetXL surface can run in this environment."
+description: "Fallback install instructions for when SheetXL is not available and `sheetxl info` cannot run — bootstrap requirements (Node), per-client MCP registration, the VS Code extension, and skills installation. The primary path is `npx -y sheetxl setup`; use this reference only when no SheetXL surface can run in this environment."
 ---
 
 # Setup — Fallback Instructions
 
 > Part of the SheetXL skill suite. The **primary** setup path is dynamic:
-> `npx -y sheetxl setup agent` prints the registration for each client and which
-> are registered already, and `npx -y sheetxl info` reports what is missing. Use
+> `npx -y sheetxl setup` sets SheetXL up for the agent that runs it,
+> and `npx -y sheetxl info` reports what is missing. Use
 > this reference only when neither can run here (no shell, or no Node yet) — its
 > job is to give the human the instructions to run elsewhere.
 
 ## Requirements
 
-- **Node.js** (a current LTS release) with `npm`/`npx` on PATH — everything below
+- **Node.js** 22 or later with `npm`/`npx` on PATH — everything below
   is delivered through npm.
 
 ## The one-command path (preferred)
 
-Have the user run in any terminal:
+Run it yourself, with the `--session` and `--key` of the text the user gave you, if it has them:
 
 ```bash
-npx -y sheetxl setup agent
+npx -y sheetxl setup
 ```
 
-It prints the commands for each client — the plugin for Claude Code and Codex, the
-MCP server alone, the VS Code extension — and lists the clients already
-registered. It installs nothing; run the lines it prints, with the user's consent.
+It installs SheetXL in the client you run in by that client's own installer (the plugin in
+Claude Code and Codex, the extension in VS Code, the skills in any other), signs you in to the
+user's SheetXL account, connects you to their session, and says each step. It then prints
+the commands to work with at once: the client offers the MCP tools from its next session on.
+A plugin or an extension that is there and older is updated, on its channel; one that is turned off, or of
+the other channel, is left as it is.
+It never writes a client's settings; where a client needs that, it prints the text to add.
+
+Run by a person in a terminal of their own, it prints the commands for each client instead,
+and installs nothing.
 
 ## Manual steps (when the one-command path is unavailable)
 
@@ -46,7 +53,7 @@ npx -y sheetxl info            # zero-install: npx fetches and caches
 npm install -g sheetxl         # or: global install
 ```
 
-**MCP server** (sessions, audited edits, undo — and human detection):
+**MCP server** (open documents, audited edits, undo — and human detection):
 
 - Claude Code or Codex: the `sheetxl` plugin carries the server and this skill —
   `claude plugin marketplace add sheetxl/skills` then `claude plugin install sheetxl@sheetxl`
@@ -61,7 +68,7 @@ npm install -g sheetxl         # or: global install
 - Newly registered servers usually attach at the next session — say so, and do
   not claim the MCP tools until they are actually connected.
 
-**VS Code extension** (human in the loop: attended sessions, live highlights,
+**VS Code extension** (human in the loop: the workbook open beside you, live highlights,
 prompts). Ask first — this installs software into their editor:
 
 ```bash

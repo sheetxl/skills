@@ -1,6 +1,6 @@
 ---
 name: cli
-description: "SheetXL terminal commands: executing SDK code against a workbook file, grep, info, setup, and the interactive session. Flags (-e, -c, -f, -i, --out, --save, --json, --md.features), chaining scripts, shell composition, CI. Triggers on: npx sheetxl, sheetxl grep, sheetxl info, -e, -c, -f, --out, --save, --json, REPL, terminal, command line, automate."
+description: "SheetXL terminal commands: executing SDK code against a workbook file, grep, info, setup, and the interactive session. Flags (-e, -c, -f, -i, --out, --save, --json, --md.features), chaining scripts, shell composition, CI. Triggers on: npx sheetxl, sheetxl setup, --document, sheetxl grep, sheetxl info, -e, -c, -f, --out, --save, --json, REPL, terminal, command line, automate."
 ---
 
 # CLI — Terminal Commands
@@ -8,7 +8,7 @@ description: "SheetXL terminal commands: executing SDK code against a workbook f
 > Part of the SheetXL skills. Routing is the `sheetxl` skill's `SKILL.md`.
 > How to *write* the code you run is `scripting.md`; this is how to invoke it.
 
-**In this file:** The grammar · compile — typecheck without running · Large
+**In this file:** The grammar · Open documents · compile — typecheck without running · Large
 workbooks — parsing repeats · Structured questions are one-liners · grep ·
 Interactive sessions · Composition
 
@@ -16,7 +16,8 @@ Interactive sessions · Composition
 |---|---|
 | `sheetxl [options] [workbook]` | The main event: execute SDK TypeScript against a workbook — including every structured question. Return `getRegions()`, `getStats()`, a range, and the report renders. With no code, an interactive session. |
 | `sheetxl info` | Read-only environment report: versions, skills, MCP status. Once per session. |
-| `sheetxl setup agent` | Print how to register the MCP server and skill with each agent client, and which are registered already. Changes nothing. |
+| `sheetxl setup [--session <id>] [--key <key>]` | Run by an agent, from the text its user copied in SheetXL: installs SheetXL in its client, signs it in, and connects it to the workbook the user has open. Says each step; run again, it does what is missing. In a person's own terminal it prints how each client is set up. |
+| `sheetxl list-open-documents`, … | Work in open documents: see *Open documents* below. |
 | `sheetxl grep <pattern>` | Find cells by content or pattern. |
 | `sheetxl compile <files…>` | Typecheck (and optionally emit) without executing. |
 
@@ -132,6 +133,32 @@ EOF
 Formats (inferred from extension): `.xlsx`, `.sxl` (native — smaller, faster),
 `.csv` (configurable delimiter), `.json`.
 
+## Open documents
+
+A workbook that the user has open in SheetXL, or one you opened, is worked in by its id, with
+`--document <id>` in place of a file. It is what the MCP tools do, for an agent that does not have
+them: with them, use those (`sessions.md` says how to work in a document, and all of it holds here).
+
+```bash
+sheetxl list-open-documents                                    # what is open, with the ids
+sheetxl -e "wb" --document <id>                                # read
+sheetxl -e "wb.getRange('B2').setValue(42)" --document <id> --description "Set the rate"
+sheetxl grep "Total" --document <id>
+sheetxl screenshot --document <id> --out shot.png
+sheetxl highlight --ranges "Sheet1!B2:B9=these" --document <id>
+```
+
+- **Every run is one change**, which the user sees land and can undo. `--description` is its label.
+  There is no `--save` or `--out`: `sheetxl save-document --document <id>` saves, when the user asks.
+- Each MCP tool without a command of its own is one, by its name with hyphens: `open-document`,
+  `close-document`, `attach-session`, `detach-session`, `list-commits`, `revert-commit`,
+  `restore-commit`, `save-document`, `get-document-link`, `highlight`. `sheetxl <command> --help` lists its
+  options.
+- The documents you open stay open between commands, for this conversation. A document of another
+  conversation is not among yours.
+- `sheetxl setup --session <id> --key <key>`, from the text the user pasted, signs you in and connects
+  you. Without it, what the user has open is listed once you are signed in to their account.
+
 ## compile — typecheck without running
 
 ```
@@ -178,7 +205,7 @@ sheetxl -e "wb.getWorksheet('Assumptions').getRegions()" scratch.sxl  # …fast 
 sheetxl -f fix.ts scratch.sxl --out out.xlsx                      # deliver xlsx
 ```
 
-**Or use an MCP session**, where the engine stays warm across calls and forking,
+**Or use the MCP server**, where a document stays open between calls and copying,
 undo and restore are in-memory operations rather than file rewrites
 (`sessions.md`). For a large workbook and a long edit–verify loop, this is the
 right answer.
