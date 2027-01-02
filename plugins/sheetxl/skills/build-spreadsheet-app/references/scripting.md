@@ -15,7 +15,7 @@ One dialect, two transports: the same TypeScript executes via the CLI
 API — no imports. This is **scripting**, and it is the normal way agents write
 SheetXL code. The environment is pre-provisioned: file IO is already installed,
 the workbook is handed to you, and saving belongs to the invocation (`--save`
-on the CLI; commits on a session) — your code never opens, saves, or constructs
+on the CLI; commits over MCP) — your code never opens, saves, or constructs
 a workbook. When a task exceeds what scripting can express, **drop to the SDK**
 (last section).
 
@@ -25,7 +25,7 @@ context; a snippet runs *inside* it, every member an implicit global.
 
 | Context member | What it is |
 |---|---|
-| `wb` | the workbook — from the workbook argument (CLI) / the session (MCP), or blank when there is neither |
+| `wb` | the workbook — from the workbook argument (CLI) / the `document` (MCP), or blank when there is neither |
 | `log` / `warn` / `error` | output channels — use these, never `console.log` |
 | `args` | arguments forwarded to the run (CLI: everything after `--`; MCP: the `args` object) |
 
@@ -86,7 +86,7 @@ entry leaves its second undefined there.
   you need to pipe it). Return nothing when there is nothing to report — and
   stream per-item findings with `log` as you go.
 - Where the workbook comes from and goes: the workbook argument / `--save`
-  (CLI), the session and its commit (MCP). Never `WorkbookIO`, never
+  (CLI), the `document` and its commit (MCP). Never `WorkbookIO`, never
   `new Workbook()`.
 
 **A script does not need to live in a file.** Pass the whole module text as a
@@ -113,8 +113,8 @@ wb.getWorksheet().evaluate('=SUM(A:A)')
 ```
 
 Only top-level statements are awaited for you. A promise made **inside** a loop,
-a callback or a larger expression is still a promise — `evaluate` returns one —
-so write `await` there:
+a callback or a larger expression is still a promise (`evaluate`, `sort`, `filter`
+and `copyFrom` each return one), so write `await` there:
 
 ```typescript
 const sheet = wb.getWorksheet();

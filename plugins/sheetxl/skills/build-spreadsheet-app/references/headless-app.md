@@ -171,8 +171,9 @@ transforms, `sheetxl grep` finds. [cli](cli.md) has the grammar.
 ## Operations
 
 - **License.** `LicenseManager.setLicenseKey` at startup, from an environment
-  variable. The key is verified locally; nothing phones home. Without it the
-  program runs as an evaluation.
+  variable. The key is verified locally; nothing phones home. On the user's own
+  computer no key is needed once they signed in to their SheetXL account, which is
+  free: `npx sheetxl license activate`. With neither, the program runs as an evaluation.
 - **No display.** Nothing here needs a browser, Excel or LibreOffice. Containers,
   serverless and air-gapped hosts all work; the memory cost is the workbook.
 - **Verify your own work.** No one is watching a job run: read back what you
